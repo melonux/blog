@@ -1,0 +1,25 @@
+---
+import { render } from 'astro:content';
+import Site from '../../layouts/Site.astro';
+import { formatDate, listDiary } from '../../lib/content';
+
+const notes = await Promise.all((await listDiary()).map(async (entry) => ({
+  id: entry.id,
+  ...await render(entry),
+})));
+---
+
+<Site title="日记" section="diary">
+  <div class="reading-width archive">
+    <h1>日记</h1>
+    <div class="notes">
+      {notes.map(({ id, Content }) => (
+        <article class="note" id={id}>
+          <time datetime={id}>{formatDate(id)}</time>
+          <div class="prose"><Content /></div>
+        </article>
+      ))}
+      {notes.length === 0 && <p class="empty">还没有发布日记。</p>}
+    </div>
+  </div>
+</Site>

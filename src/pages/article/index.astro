@@ -1,0 +1,20 @@
+---
+import Site from '../../layouts/Site.astro';
+import ArticleList from '../../components/ArticleList.astro';
+import { listArticles, tagPath } from '../../lib/content';
+
+const articles = await listArticles();
+const tags = [...new Set(articles.flatMap(({ data }) => data.tags))];
+---
+
+<Site title="文章" section="article">
+  <section class="reading-width archive">
+    <h1>文章</h1>
+    {tags.length > 0 && (
+      <ul class="tags archive-tags" aria-label="按标签浏览">
+        {tags.map((tag) => <li><a href={tagPath(tag)}>{tag}</a></li>)}
+      </ul>
+    )}
+    {articles.length ? <ArticleList articles={articles} /> : <p class="empty">还没有发布文章。</p>}
+  </section>
+</Site>

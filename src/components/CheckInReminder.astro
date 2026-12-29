@@ -1,0 +1,70 @@
+---
+import { sitePath } from '../lib/content';
+
+const href = sitePath('calendar/');
+---
+
+<aside class="check-in-reminder" aria-label="签到提醒" data-check-in-reminder hidden>
+  <span><strong>一万天</strong><span data-message></span></span>
+  <div>
+    <a href={href} data-today>去签到</a>
+    <a href={href} data-yesterday>补填昨天</a>
+  </div>
+</aside>
+
+<script>
+  import { canCheckIn, plusDays, readCheckIn, todayIn } from '../lib/check-in';
+
+  const reminder = document.querySelector<HTMLElement>('[data-check-in-reminder]');
+  const message = reminder?.querySelector<HTMLElement>('[data-message]');
+  const todayLink = reminder?.querySelector<HTMLAnchorElement>('[data-today]');
+  const yesterdayLink = reminder?.querySelector<HTMLAnchorElement>('[data-yesterday]');
+
+  if (reminder && message && todayLink && yesterdayLink) {
+    const calendarPath = todayLink.href;
+
+    function refresh() {
+      if (!reminder || !message || !todayLink || !yesterdayLink) return;
+      reminder.hidden = true;
+      try {
+        const state = readCheckIn();
+        if (!state) return;
+        const today = todayIn(state.timeZone);
+        const yesterday = plusDays(today, -1);
+        const missedToday = canCheckIn(today, state.start, today) && !Object.hasOwn(state.days, today);
+        const missedYesterday = canCheckIn(yesterday, state.start, today) && !Object.hasOwn(state.days, yesterday);
+        if (!missedToday && !missedYesterday) return;
+
+        message.textContent = missedToday ? '今天还没签到' : '昨天还没签到';
+        todayLink.hidden = !missedToday;
+        yesterdayLink.hidden = !missedYesterday;
+        yesterdayLink.href = `${calendarPath}?date=${yesterday}`;
+        reminder.hidden = false;
+      } catch {
+        // Unavailable browser storage is not a missed check-in.
+      }
+    }
+
+    refresh();
+    window.addEventListener('pageshow', refresh);
+    window.addEventListener('storage', refresh);
+    document.addEventListener('visibilitychange', refresh);
+  }
+</script>
+
+<style>
+  .check-in-reminder {
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.4rem 1rem;
+    flex-wrap: wrap;
+    padding: 0.65rem 0.9rem;
+    margin-top: 1.1rem;
+    border-left: 2px solid var(--pine);
+    background: var(--wash);
+    font-size: 0.85rem;
+  }
+  .check-in-reminder:not([hidden]) { display: flex; }
+  strong { margin-right: 0.8rem; }
+  div { display: flex; gap: 0.8rem; }
+</style>

@@ -1,0 +1,63 @@
+---
+import Site from '../layouts/Site.astro';
+import ArticleList from '../components/ArticleList.astro';
+import SquareWave from '../components/SquareWave.astro';
+import CheckInReminder from '../components/CheckInReminder.astro';
+import { articlePath, formatDate, listArticles, listDiary, sitePath } from '../lib/content';
+
+const [articles, diary] = await Promise.all([listArticles(), listDiary()]);
+const fourierArticle = articles.find(({ id }) => id === 'fourier-series');
+const recentNotes = diary.slice(0, 3).map(({ id, body = '' }) => ({
+  id,
+  title: body.match(/^#{1,6}\s+(.+)$/m)?.[1] ?? formatDate(id),
+}));
+---
+
+<Site>
+<div class="container">
+  <CheckInReminder />
+  <section class="hero" aria-labelledby="intro">
+    <div class="hero-text">
+      <h1 id="intro">把日常写下，<br />把问题想深。</h1>
+      <p>一些关于日常的短记，和慢慢写成的数学文章。</p>
+      <div class="hero-links">
+        <a class="primary-link" href={sitePath('article/')}>读文章 <span aria-hidden="true">↗</span></a>
+        <a class="quiet-link" href={sitePath('diary/')}>看日记</a>
+      </div>
+    </div>
+    <figure class="hero-figure">
+      <SquareWave />
+      <figcaption>
+        {fourierArticle ? <a href={articlePath(fourierArticle.id)}>傅里叶级数<span aria-hidden="true"> ↗</span></a> : <span>傅里叶级数</span>}
+        <span>用五项近似方波</span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <div class="home-lists">
+    <section aria-labelledby="recent-articles">
+      <div class="section-header">
+        <h2 id="recent-articles">最近文章</h2>
+        <a href={sitePath('article/')}>全部文章 <span aria-hidden="true">↗</span></a>
+      </div>
+      {articles.length ? <ArticleList articles={articles.slice(0, 2)} heading="h3" /> : <p class="empty">还没有发布文章。</p>}
+    </section>
+    <section class="recent-notes" aria-labelledby="recent-diary">
+      <div class="section-header">
+        <h2 id="recent-diary">日记</h2>
+        <a href={sitePath('diary/')}>日记归档 <span aria-hidden="true">↗</span></a>
+      </div>
+      {recentNotes.length ? (
+        <ul class="diary-index" role="list">
+          {recentNotes.map(({ id, title }) => (
+            <li>
+              <time datetime={id}>{formatDate(id)}</time>
+              <a href={`${sitePath('diary/')}#${id}`}>{title}</a>
+            </li>
+          ))}
+        </ul>
+      ) : <p class="empty">还没有发布日记。</p>}
+    </section>
+  </div>
+</div>
+</Site>

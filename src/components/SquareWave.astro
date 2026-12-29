@@ -1,0 +1,175 @@
+---
+interface Props {
+  interactive?: boolean;
+}
+
+const { interactive = false } = Astro.props;
+---
+
+<div class:list={['wave', { 'wave-interactive': interactive }]} data-square-wave>
+  {interactive && (
+    <div class="wave-legend" aria-hidden="true">
+      <span class="legend-target">方波</span>
+      <span class="legend-sum">部分和</span>
+    </div>
+  )}
+  <canvas
+    role="img"
+    aria-label="方波及傅里叶级数的五项近似曲线"
+  >方波及傅里叶级数的五项近似曲线。</canvas>
+  {interactive && (
+    <label class="wave-control">
+      <span>项数 <output>5</output></span>
+      <input type="range" min="1" max="30" value="5" />
+    </label>
+  )}
+</div>
+
+<script>
+  const extent = 1.24 * Math.PI;
+  const amplitude = 1.43;
+
+  function partialSum(x: number, terms: number) {
+    let sum = 0;
+    for (let term = 0; term < terms; term++) {
+      const frequency = 2 * term + 1;
+      sum += Math.sin(frequency * x) / frequency;
+    }
+    return (4 / Math.PI) * sum;
+  }
+
+  for (const plot of document.querySelectorAll('[data-square-wave]')) {
+    const canvas = plot.querySelector('canvas');
+    const ctx = canvas?.getContext('2d');
+    const slider = plot.querySelector('input');
+    const output = plot.querySelector('output');
+    if (!canvas || !ctx) continue;
+    let terms = 5;
+
+    function draw() {
+      if (!canvas || !ctx) return;
+      const { width, height } = canvas.getBoundingClientRect();
+      if (width === 0 || height === 0) return;
+      const scale = window.devicePixelRatio || 1;
+      canvas.width = Math.round(width * scale);
+      canvas.height = Math.round(height * scale);
+      ctx.scale(scale, scale);
+
+      const horizontal = 25;
+      const vertical = 12;
+      const x = (value: number) => width / 2 + value * (width / 2 - horizontal) / extent;
+      const y = (value: number) => height / 2 - value * (height / 2 - vertical) / amplitude;
+
+      ctx.strokeStyle = '#aebfb6';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (const value of [-Math.PI, 0, Math.PI]) {
+        ctx.moveTo(x(value), vertical);
+        ctx.lineTo(x(value), height - vertical);
+      }
+      for (const value of [-1, 0, 1]) {
+        ctx.moveTo(x(-extent), y(value));
+        ctx.lineTo(x(extent), y(value));
+      }
+      ctx.stroke();
+
+      ctx.font = '12px system-ui';
+      ctx.fillStyle = '#465e54';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('1', x(-extent) - 7, y(1));
+      ctx.fillText('−1', x(-extent) - 7, y(-1));
+      ctx.textAlign = 'center';
+      ctx.fillText('−π', x(-Math.PI), height - 7);
+      ctx.fillText('0', x(0), height - 7);
+      ctx.fillText('π', x(Math.PI), height - 7);
+
+      ctx.strokeStyle = '#3f6353';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      const steps = [[-extent, 1], [-Math.PI, 1], [-Math.PI, -1], [0, -1], [0, 1], [Math.PI, 1], [Math.PI, -1], [extent, -1]];
+      for (const [point, value] of steps) ctx.lineTo(x(point), y(value));
+      ctx.stroke();
+
+      ctx.setLineDash([]);
+      ctx.strokeStyle = '#a24229';
+      ctx.lineWidth = 2.5;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      const samples = Math.max(360, Math.ceil(width * 2));
+      for (let sample = 0; sample <= samples; sample++) {
+        const point = -extent + 2 * extent * sample / samples;
+        ctx.lineTo(x(point), y(partialSum(point, terms)));
+      }
+      ctx.stroke();
+    }
+
+    slider?.addEventListener('input', () => {
+      terms = slider.valueAsNumber;
+      if (output) output.value = String(terms);
+      canvas.setAttribute('aria-label', `方波及傅里叶级数的 ${terms} 项近似曲线`);
+      draw();
+    });
+    new ResizeObserver(draw).observe(canvas);
+    draw();
+  }
+</script>
+
+<style>
+  canvas {
+    display: block;
+    width: 100%;
+    height: clamp(9.5rem, 19vw, 14rem);
+  }
+
+  .wave-interactive canvas {
+    height: clamp(9.5rem, 45vw, 13rem);
+  }
+
+  .wave-legend,
+  .wave-control {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.875rem;
+  }
+
+  .wave-legend {
+    color: var(--muted);
+    margin-bottom: 0.85rem;
+  }
+
+  .wave-legend span::before {
+    content: '';
+    display: inline-block;
+    width: 1rem;
+    margin-right: 0.4rem;
+    vertical-align: middle;
+    border-top: 2px solid var(--rust);
+  }
+
+  .wave-legend .legend-target::before {
+    border-top: 2px dashed #3f6353;
+  }
+
+  .wave-control {
+    margin-top: 1rem;
+  }
+
+  .wave-control span {
+    white-space: nowrap;
+  }
+
+  output {
+    display: inline-block;
+    min-width: 2ch;
+    font-variant-numeric: tabular-nums;
+  }
+
+  input {
+    width: 100%;
+    min-height: 2.25rem;
+    accent-color: var(--pine);
+  }
+</style>

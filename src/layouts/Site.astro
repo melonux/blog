@@ -1,0 +1,60 @@
+---
+import '../styles/global.css';
+import { sitePath } from '../lib/content';
+
+interface Props {
+  title?: string;
+  description?: string;
+  section?: 'home' | 'diary' | 'article' | 'calendar';
+  demo?: boolean;
+}
+
+const {
+  title,
+  description = '记下日常，也写数学。',
+  section = 'home',
+  demo = false,
+} = Astro.props;
+
+const links = [
+  { id: 'home', label: '首页', path: '' },
+  { id: 'diary', label: '日记', path: 'diary/' },
+  { id: 'article', label: '文章', path: 'article/' },
+  { id: 'calendar', label: '一万天', path: 'calendar/' },
+];
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title ? `${title} | 边页` : '边页 · 日记与文章'}</title>
+  </head>
+  <body class:list={[{ 'demo-page': demo }]}>
+    {!demo && (
+      <header class="site-header" id="top">
+        <div class="container header-inner">
+          <a class="wordmark" href={sitePath()}>
+            <span class="book-mark" aria-hidden="true"></span>边页
+          </a>
+          <nav aria-label="主导航">
+            {links.map(({ id, label, path }) => (
+              <a href={sitePath(path)} aria-current={id === section ? 'page' : undefined}>{label}</a>
+            ))}
+          </nav>
+        </div>
+      </header>
+    )}
+    <main>
+      <slot />
+    </main>
+    {!demo && (
+      <footer class="container site-footer">
+        <a class="footer-name" href={sitePath()}>边页</a>
+        <a href="#top">回到顶部 ↑</a>
+      </footer>
+    )}
+  </body>
+</html>

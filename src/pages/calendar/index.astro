@@ -1,0 +1,83 @@
+---
+import Site from '../../layouts/Site.astro';
+import { EARLIEST_START, HABITS, TOTAL_DAYS } from '../../lib/check-in';
+import '../../styles/calendar.css';
+---
+
+<Site title="一万天" description="一万天倒计时和每日签到。" section="calendar">
+  <div class="container calendar-page" data-calendar-page>
+    <header class="calendar-heading">
+      <div>
+        <h1>一万天</h1>
+        <p>用每天的一次签到，记下认真做过的事。</p>
+      </div>
+      <div class="countdown">
+        <p><strong id="remaining-days">{TOTAL_DAYS.toLocaleString('zh-CN')}</strong> 天剩余</p>
+        <p id="day-position">选定起始日后开始倒计时</p>
+      </div>
+    </header>
+
+    <div class="calendar-grid">
+      <section class="check-in-panel" aria-label="每日签到">
+        <form id="start-form">
+          <h2>从哪天开始？</h2>
+          <p>起始日算第 1 天，也可以选一个过去的日期。</p>
+          <label for="start-date">起始日</label>
+          <input id="start-date" type="date" min={EARLIEST_START} required />
+          <button class="primary-link" type="submit">开始记录</button>
+        </form>
+
+        <form id="check-in-form" hidden>
+          <div class="check-in-heading">
+            <h2 id="check-in-title">今日签到</h2>
+            <span id="check-in-status"></span>
+          </div>
+          <time id="selected-date"></time>
+          <fieldset>
+            <legend class="visually-hidden">当天完成的项目</legend>
+            {HABITS.map(({ id, label }) => (
+              <label class="habit">
+                <input type="checkbox" name="habit" value={id} />
+                {label}
+              </label>
+            ))}
+          </fieldset>
+          <button class="primary-link" type="submit">保存签到</button>
+        </form>
+        <p id="check-in-feedback" class="calendar-feedback" role="status"></p>
+      </section>
+
+      <section class="month-panel" aria-labelledby="calendar-month">
+        <div class="month-heading">
+          <h2 id="calendar-month" aria-live="polite">签到日历</h2>
+          <div class="month-actions">
+            <button id="previous-month" type="button" aria-label="上个月">‹</button>
+            <button id="current-month" type="button">今天</button>
+            <button id="next-month" type="button" aria-label="下个月">›</button>
+          </div>
+        </div>
+        <div class="weekdays" aria-hidden="true">
+          {['一', '二', '三', '四', '五', '六', '日'].map((day) => <span>{day}</span>)}
+        </div>
+        <div id="calendar-days" class="month-days" aria-label="选择签到日期"></div>
+        <p class="calendar-legend"><span aria-hidden="true"></span> 已记录 <span aria-hidden="true"></span> 今天</p>
+      </section>
+    </div>
+
+    <details class="calendar-backups">
+      <summary>备份与恢复</summary>
+      <p>签到保存在当前浏览器和站点地址下。换设备或清理浏览器前，先下载 JSON 备份。</p>
+      <div class="backup-actions">
+        <button id="export-check-in" type="button" disabled>下载备份</button>
+        <label for="import-check-in" class="import-label">恢复备份</label>
+        <input id="import-check-in" class="visually-hidden" type="file" accept=".json,application/json" aria-label="恢复备份" />
+      </div>
+      <p id="backup-feedback" class="calendar-feedback" role="status"></p>
+    </details>
+    <noscript>开启 JavaScript 后即可查看日历和保存签到。</noscript>
+  </div>
+</Site>
+
+<script>
+  import '../../scripts/check-in-page';
+</script>

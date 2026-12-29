@@ -1,0 +1,30 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Site from '../../../layouts/Site.astro';
+import ArticleList from '../../../components/ArticleList.astro';
+import { listArticles, sitePath } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const articles = await listArticles();
+  const tags = [...new Set(articles.flatMap(({ data }) => data.tags))];
+  return tags.map((tag) => ({
+    params: { tag },
+    props: { tag, articles: articles.filter(({ data }) => data.tags.includes(tag)) },
+  }));
+}
+
+interface Props {
+  tag: string;
+  articles: CollectionEntry<'article'>[];
+}
+
+const { tag, articles } = Astro.props;
+---
+
+<Site title={tag} section="article">
+  <section class="reading-width archive">
+    <a class="back-link" href={sitePath('article/')}>← 全部文章</a>
+    <h1>{tag}</h1>
+    <ArticleList articles={articles} />
+  </section>
+</Site>

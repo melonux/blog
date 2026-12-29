@@ -1,0 +1,39 @@
+---
+import { render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import Site from '../../layouts/Site.astro';
+import { formatDate, listArticles, sitePath, tagPath } from '../../lib/content';
+import 'katex/dist/katex.min.css';
+
+export async function getStaticPaths() {
+  return (await listArticles()).map((entry) => ({
+    params: { id: entry.id },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'article'>;
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+---
+
+<Site title={data.title} description={data.description} section="article">
+  <article class="reading-width entry">
+    <a class="back-link" href={sitePath('article/')}>← 全部文章</a>
+    <header class="entry-header">
+      <time datetime={data.date.toISOString().slice(0, 10)}>{formatDate(data.date)}</time>
+      <h1>{data.title}</h1>
+      <p>{data.description}</p>
+      {data.tags.length > 0 && (
+        <ul class="tags" aria-label="标签">
+          {data.tags.map((tag) => <li><a href={tagPath(tag)}>{tag}</a></li>)}
+        </ul>
+      )}
+    </header>
+    <div class="prose"><Content /></div>
+  </article>
+</Site>
