@@ -1,0 +1,55 @@
+<p class="legacy-export" hidden>
+  <button type="button">下载旧版签到 Markdown</button>
+  <span>可以把下载文件中的日期和清单复制到 check-ins.md。</span>
+</p>
+
+<script>
+  import { HABITS, isDate } from '../lib/check-in';
+
+  const exportBox = document.querySelector<HTMLElement>('.legacy-export');
+  const button = exportBox?.querySelector('button');
+
+  if (exportBox && button) {
+    try {
+      const old = localStorage.getItem('bianye.check-in.v1');
+      const backup = old ? JSON.parse(old) : null;
+      if (backup?.version === 1 && isDate(backup.start) && backup.days && typeof backup.days === 'object') {
+        const records = Object.entries(backup.days).filter(([date, checked]) => isDate(date) && Array.isArray(checked));
+        if (records.length > 0) {
+          const entries = records.sort(([first], [second]) => second.localeCompare(first)).map(([date, checked]) => {
+            const items = HABITS.map(({ id, label }) => `- [${Array.isArray(checked) && checked.includes(id) ? 'x' : ' '}] ${label}`);
+            return [`## ${date}`, '', ...items].join('\n');
+          });
+          const markdown = ['# 一万天签到', `起始日：${backup.start}`, ...entries].join('\n\n') + '\n';
+          exportBox.hidden = false;
+          button.addEventListener('click', () => {
+            const url = URL.createObjectURL(new Blob([markdown], { type: 'text/markdown;charset=utf-8' }));
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'check-ins-legacy.md';
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+          });
+        }
+      }
+    } catch {
+      // Older browser storage is optional and never used for the public calendar.
+    }
+  }
+</script>
+
+<style>
+  .legacy-export {
+    margin-top: 1rem;
+    color: var(--muted);
+    font-size: 0.84rem;
+  }
+  button {
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 0.3rem 0.65rem;
+    margin-right: 0.45rem;
+    color: var(--pine);
+    background: var(--paper);
+  }
+</style>

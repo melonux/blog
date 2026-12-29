@@ -31,42 +31,23 @@
 #check-in-status { flex-shrink: 0; color: var(--muted); font-size: 0.81rem; }
 
 .calendar-page button { font: inherit; }
-.calendar-page button:not(:disabled), .import-label { cursor: pointer; }
+.calendar-page button:not(:disabled) { cursor: pointer; }
 .calendar-page button:disabled { cursor: default; opacity: 0.49; }
-.calendar-page .primary-link {
-  justify-content: center;
-  border: 1px solid transparent;
-  margin-top: 1.15rem;
-  font-size: 0.92rem;
-  font-weight: 650;
-}
-#start-form > p { color: var(--muted); margin-top: 0.55rem; font-size: 0.92rem; }
-#start-form > label { display: block; margin-top: 1.4rem; font-size: 0.88rem; }
-#start-date {
-  display: block;
-  width: 100%;
-  border: 1px solid #afc4b6;
-  border-radius: 4px;
-  padding: 0.55rem 0.65rem;
-  color: var(--ink);
-  background: var(--paper);
-  font: inherit;
-}
-#check-in-form fieldset { min-width: 0; padding: 0; margin: 1rem 0 0; border: 0; }
-.habit {
+#no-check-in { margin-top: 1rem; color: var(--muted); font-size: 0.9rem; }
+.day-habits { padding: 0; margin: 1rem 0 0; list-style: none; }
+.day-habits li {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 0.66rem;
   min-height: 2.8rem;
   border-top: 1px solid #c8d8cb;
-  cursor: pointer;
 }
-.habit input { width: 1.03rem; height: 1.03rem; accent-color: var(--pine); margin: 0; }
-.calendar-feedback { margin-top: 0.65rem; color: var(--pine); font-size: 0.86rem; }
-.calendar-feedback:empty { margin: 0; }
+.day-habits [data-habit-status] { color: var(--muted); font-size: 0.83rem; }
+.day-habits .habit-done [data-habit-status] { color: var(--pine); font-weight: 650; }
 
 .month-actions { display: flex; gap: 0.32rem; }
-.month-actions button, .backup-actions button, .import-label {
+.month-actions button {
   min-height: 2.25rem;
   border: 1px solid var(--line);
   padding: 0.25rem 0.55rem;
@@ -75,7 +56,7 @@
   color: var(--pine);
   font-size: 0.83rem;
 }
-.month-actions button:hover:not(:disabled), .backup-actions button:hover:not(:disabled), .import-label:hover {
+.month-actions button:hover:not(:disabled) {
   background: var(--wash);
 }
 .month-actions button[aria-label] { min-width: 2.25rem; font-size: 1.18rem; line-height: 1; }
@@ -122,20 +103,6 @@
 }
 .calendar-legend span:first-child { width: 0.34rem; height: 0.34rem; border-radius: 50%; background: var(--pine); }
 .calendar-legend span:last-child { width: 0.71rem; height: 0.71rem; border: 1px solid #88a395; border-radius: 2px; margin-left: 0.7rem; }
-.calendar-backups { margin-top: 1.4rem; padding-block: 0.65rem; border-top: 1px solid var(--line); }
-.calendar-backups summary { color: var(--pine); cursor: pointer; font-size: 0.9rem; }
-.calendar-backups p { margin-top: 0.55rem; color: var(--muted); font-size: 0.87rem; }
-.backup-actions { display: flex; gap: 0.6rem; margin-top: 0.7rem; align-items: center; }
-.backup-actions:has(input:focus-visible) .import-label { outline: 2px solid var(--rust); outline-offset: 4px; }
-.visually-hidden {
-  clip-path: inset(50%);
-  position: absolute;
-  overflow: hidden;
-  width: 1px;
-  height: 1px;
-  white-space: nowrap;
-}
-
 @media (max-width: 48rem) {
   .calendar-grid { grid-template-columns: 1fr; }
 }
