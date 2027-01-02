@@ -161,13 +161,16 @@ time { color: var(--muted); font-size: 0.8125rem; font-variant-numeric: tabular-
 .footer-name { font-family: var(--serif); font-weight: 700; }
 
 .archive, .entry { padding-top: clamp(2.75rem, 7vw, 5.35rem); }
-.archive h1, .entry h1 { font-size: clamp(2.3rem, 5vw, 3.8rem); letter-spacing: -0.035em; }
+.archive h1, .entry h1 { letter-spacing: -0.035em; }
+.archive h1 { font-size: clamp(2.3rem, 5vw, 3.8rem); }
 .archive h1 { margin-bottom: 1.25rem; }
 .archive-tags { margin-bottom: 1.35rem; }
 .archive .article-list, .notes { border-top: 1px solid var(--line); }
 .back-link { color: var(--pine); display: inline-block; margin-bottom: 1.45rem; font-size: 0.86rem; }
+.entry { width: min(100% - 3rem, 67.5rem); }
 .entry-header { margin-bottom: 2rem; border-bottom: 1px solid var(--line); padding-bottom: 1.6rem; }
-.entry h1 { margin-top: 0.35rem; }
+.entry h1 { margin-top: 0.35rem; font-size: clamp(1.84rem, 4vw, 3.04rem); }
+.entry-header h1 .katex { font-size: 1em; letter-spacing: normal; }
 .entry-header p { margin-top: 0.65rem; color: var(--muted); }
 .note { padding-block: 1.65rem; scroll-margin-top: 1rem; }
 .note + .note { border-top: 1px solid var(--line); }
@@ -185,8 +188,10 @@ time { color: var(--muted); font-size: 0.8125rem; font-variant-numeric: tabular-
 .prose .image-figure { text-align: center; }
 .prose .image-figure img { margin-inline: auto; }
 .prose .image-figure figcaption { margin-top: 0.45rem; color: var(--muted); font-size: 0.9rem; }
-.prose pre, .prose .katex-display { overflow: auto; }
-.prose pre { padding: 0.9rem; border-radius: 0.35rem; }
+.prose .katex-display { overflow-x: auto; overflow-y: hidden; padding-block: 0.3em; }
+.prose .katex-display > .katex { width: max-content; min-width: 100%; }
+.prose .katex-display .katex-html:has(> .tag) { padding-inline: 2em; }
+.prose pre { overflow: auto; padding: 0.9rem; border-radius: 0.35rem; }
 .demo-figure { width: 100%; }
 .demo-figure iframe { display: block; width: 100%; height: 22rem; border: 1px solid var(--line); border-radius: 8px; }
 .demo-figure figcaption { margin-top: 0.4rem; font-size: 0.82rem; text-align: right; }

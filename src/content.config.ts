@@ -13,6 +13,7 @@ const article = defineCollection({
   loader: glob({ base: './article', pattern: '*.md' }),
   schema: z.object({
     title: z.string(),
+    heading: z.string().trim().min(1).regex(/^[^\r\n]+$/).optional(),
     date: z.coerce.date(),
     description: z.string(),
     tags: z.array(z.string().trim().min(1)).default([]),
