@@ -182,6 +182,9 @@ time { color: var(--muted); font-size: 0.8125rem; font-variant-numeric: tabular-
 .prose a:hover { color: var(--rust); }
 .prose blockquote { margin-inline: 0; padding-left: 1rem; border-left: 2px solid var(--line); color: var(--muted); }
 .prose img { display: block; max-width: 100%; height: auto; }
+.prose .image-figure { text-align: center; }
+.prose .image-figure img { margin-inline: auto; }
+.prose .image-figure figcaption { margin-top: 0.45rem; color: var(--muted); font-size: 0.9rem; }
 .prose pre, .prose .katex-display { overflow: auto; }
 .prose pre { padding: 0.9rem; border-radius: 0.35rem; }
 .demo-figure { width: 100%; }

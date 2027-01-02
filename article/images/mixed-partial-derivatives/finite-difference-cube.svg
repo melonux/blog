@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="300" viewBox="0 0 380 300" role="img" aria-labelledby="title desc">
+  <title id="title">三阶混合差分的立方体</title>
+  <desc id="desc">顶点的三位数字表示三个坐标是否偏移。001、010、100、111 为蓝色正号，000、011、101、110 为橙色负号。</desc>
+  <rect x="1" y="1" width="378" height="298" rx="12" fill="#fffdfa" stroke="#e5ded3"/>
+
+  <path d="M93 101 147 56H283L229 101Z" fill="#fbf6ee"/>
+  <path d="M229 101 283 56V192L229 237Z" fill="#f3eee6"/>
+
+  <!-- 虚线标出被遮挡的三条棱。 -->
+  <path d="M93 237 147 192H283 M147 192V56" fill="none" stroke="#829098" stroke-width="1.5" stroke-dasharray="5 5"/>
+  <path d="M93 237V101L147 56H283V192L229 237Z M93 101H229L283 56 M229 101V237" fill="none" stroke="#61717a" stroke-width="1.7" stroke-linejoin="round"/>
+
+  <g fill="#22638e" stroke="#fffdfa" stroke-width="2">
+    <circle cx="93" cy="101" r="12"/>
+    <circle cx="147" cy="192" r="12"/>
+    <circle cx="229" cy="237" r="12"/>
+    <circle cx="283" cy="56" r="12"/>
+  </g>
+  <g fill="#b65322" stroke="#fffdfa" stroke-width="2">
+    <circle cx="93" cy="237" r="12"/>
+    <circle cx="147" cy="56" r="12"/>
+    <circle cx="229" cy="101" r="12"/>
+    <circle cx="283" cy="192" r="12"/>
+  </g>
+  <g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
+    <path d="M88 101H98 M93 96V106 M142 192H152 M147 187V197 M224 237H234 M229 232V242 M278 56H288 M283 51V61"/>
+    <path d="M88 237H98 M142 56H152 M224 101H234 M278 192H288"/>
+  </g>
+
+  <g fill="#313b40" font-family="ui-monospace, monospace" font-size="16">
+    <g text-anchor="end">
+      <text x="75" y="106">001</text>
+      <text x="75" y="242">000</text>
+      <text x="129" y="61">011</text>
+    </g>
+    <text x="164" y="182">010</text>
+    <text x="212" y="126" text-anchor="end">101</text>
+    <text x="229" y="265" text-anchor="middle">100</text>
+    <text x="301" y="61">111</text>
+    <text x="301" y="197">110</text>
+  </g>
+</svg>
